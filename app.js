@@ -52,7 +52,7 @@ const c=document.createElement('canvas');c.width=1200;c.height=1697;const x=c.ge
 // Position text ourselves: some mobile canvas implementations misalign Thai text.
 const text=(t,px,py,size=28,bold=false,align='left',color='#173c36',maxWidth=1070)=>{
  t=String(t);x.save();x.textAlign='left';x.direction='ltr';x.fillStyle=color;
- const font=()=>{x.font=(bold?'700 ':'400 ')+size+'px ReportThai'};font();
+ const font=()=>{x.font=(bold?'700 ':'400 ')+size+'px ReportThai, system-ui, sans-serif'};font();
  while(x.measureText(t).width>maxWidth&&size>12){size--;font()}
  const width=Math.min(x.measureText(t).width,maxWidth),left=align==='right'?px-width:px;
  const safeLeft=Math.max(65,Math.min(left,1135-width));x.fillText(t,safeLeft,py,maxWidth);x.restore();
@@ -60,7 +60,7 @@ const text=(t,px,py,size=28,bold=false,align='left',color='#173c36',maxWidth=107
 text('สรุปรายการกุ้ง',65,100,44,true);text(new Date().toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'}),65,150,22,false,'left','#7c8980');
 x.fillStyle='#135c49';x.fillRect(65,187,1070,3);
 x.fillStyle='#e5efde';x.fillRect(490,205,160,78);const cols=[65,475,635,800,965,1135];['รายการ','จำนวน','น้ำหนักต่อ','น้ำหนักรวม','ราคา','จำนวนเงิน'].forEach((t,i)=>text(t,cols[i],240,25,true,i?'right':'left','#173c36',i?145:340));['','ตะกร้า','ตะกร้า (กก.)','(กก.)','(บาท/กก.)','(บาท)'].forEach((t,i)=>text(t,cols[i],274,22,false,i?'right':'left','#708076',i?145:340));
-rows.forEach((g,i)=>{const y=320+i*75;x.fillStyle=i%2?'#fff':'#f4f7f1';x.fillRect(50,y-38,1100,72);x.fillStyle='#e5efde';x.fillRect(490,y-38,160,72);let name=label(g);x.font='700 28px ReportThai';while(x.measureText(name).width>340)name=name.slice(0,-2)+'…';text(name,65,y,28,true,'left','#135c49',340);[num(g.count),num(g.kg),num(weight(g)),g.price.toFixed(2),amount(g).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})].forEach((v,j)=>text(v,cols[j+1],y,j===1?29:27,j===1,'right',j===1?'#135c49':'#173c36',145))});
+rows.forEach((g,i)=>{const y=320+i*75;x.fillStyle=i%2?'#fff':'#f4f7f1';x.fillRect(50,y-38,1100,72);x.fillStyle='#e5efde';x.fillRect(490,y-38,160,72);let name=label(g);x.font='700 28px ReportThai, system-ui, sans-serif';while(x.measureText(name).width>340)name=name.slice(0,-2)+'…';text(name,65,y,28,true,'left','#135c49',340);[num(g.count),num(g.kg),num(weight(g)),g.price.toFixed(2),amount(g).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})].forEach((v,j)=>text(v,cols[j+1],y,j===1?29:27,j===1,'right',j===1?'#135c49':'#173c36',145))});
 if(page===pages){const top=Math.max(490,350+rows.length*75);x.fillStyle='#edf3e8';x.fillRect(50,top,1100,260);text('รวมทั้งหมด',80,top+55,30,true);text(num(count())+' ตะกร้า  ·  '+num(groups.reduce((n,g)=>n+weight(g),0))+' กก.',80,top+110,27);const totalKg=groups.reduce((n,g)=>n+weight(g),0);text('ราคาเฉลี่ยต่อกก.  '+(totalKg>0?(total()/totalKg).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})+' บาท/กก.':'—'),80,top+155,27);text(total().toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})+' บาท',1120,top+225,46,true,'right')}
 text('ยอดรวม = จำนวนตะกร้า × กก.ต่อตะกร้า × ราคาต่อกก.',65,1610,21,false,'left','#7c8980');text('เศษคิดเป็น 1 ตะกร้าตามน้ำหนักที่ระบุ',65,1645,20,false,'left','#7c8980');text('หน้า '+page+' / '+pages,1135,1645,20,false,'right','#7c8980');return c}
 let reportFile=null,reportUrl=null;
@@ -73,7 +73,11 @@ async function exportReport(){
   clearReport();$('report-title').textContent='รายงาน PNG';$('report-status').textContent='กำลังสร้างรายงาน…';$('report-dialog').showModal();
   const btn=$('png');btn.disabled=true;
   try{
-    await Promise.all([document.fonts.load('400 28px ReportThai','สรุปรายการกุ้ง'),document.fonts.load('700 44px ReportThai','สรุปรายการกุ้ง')]);await document.fonts.ready;
+    // A missing report font should not prevent PNG generation.
+    await Promise.allSettled([
+      document.fonts.load('400 28px ReportThai', 'สรุปรายการกุ้ง'),
+      document.fonts.load('700 44px ReportThai', 'สรุปรายการกุ้ง'),
+    ]);
     // Limit PNG size for mobile browsers.
     if(groups.length>72)throw Error('รายงาน PNG รองรับสูงสุด 72 รายการ');
     const pages=Math.max(1,Math.ceil(groups.length/12)),canvases=Array.from({length:pages},(_,i)=>reportCanvas(groups.slice(i*12,i*12+12),i+1,pages));
