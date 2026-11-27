@@ -30,20 +30,20 @@ function change(id,delta){const g=groups.find(g=>g.id===id);if(!g||g.extra||g.co
 const groupClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.select){selectedId=b.dataset.select;render();}if(b.dataset.minus)change(b.dataset.minus,-1);if(b.dataset.edit)edit(b.dataset.edit)};
 $('cards').onclick=groupClick;$('extras').onclick=groupClick;
 let countButtonAnimation=null;
-function bounceCountButton(){
+function pressCountButton(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const button=$('count-button');
-  if(!button.animate)return;
+  const face=$('count-button-face');
+  if(!face.animate)return;
   countButtonAnimation?.cancel();
-  countButtonAnimation=button.animate([
-    {transform:'translateY(3px)'},
-    {transform:'translateY(-7px)',offset:.4},
-    {transform:'translateY(2px)',offset:.75},
-    {transform:'translateY(0)'}
-  ],{duration:300,easing:'ease-out'});
+  countButtonAnimation=face.animate([
+    {transform:'translateY(0)'},
+    {transform:'translateY(-6px)'}
+  ],{duration:150,easing:'ease-out'});
 }
+$('count-button').addEventListener('pointerdown',()=>countButtonAnimation?.cancel());
+$('count-button').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')countButtonAnimation?.cancel()});
 function burstShrimp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const rect=$('count-button').getBoundingClientRect();for(let i=0;i<3;i++){const img=document.createElement('img');img.src='assets/purin-shrimp-full.png';img.alt='';img.className='shrimp-particle';img.style.left=rect.left+rect.width*(.35+Math.random()*.3)+'px';img.style.top=rect.top+rect.height*.3+'px';img.style.setProperty('--dx',(i-1)*28+'px');img.style.setProperty('--dy',(-65-Math.random()*65)+'px');img.style.setProperty('--rot',((i-1)*18)+'deg');document.body.append(img);img.addEventListener('animationend',()=>img.remove(),{once:true});setTimeout(()=>img.remove(),1000)}}
-$('count-button').onclick=()=>{if(selectedId&&!$('count-button').disabled){change(selectedId,1);const quantity=document.querySelector('.group-row.selected .group-quantity');if(quantity)quantity.classList.add('count-pop');bounceCountButton();burstShrimp()}};
+$('count-button').onclick=()=>{if(selectedId&&!$('count-button').disabled){change(selectedId,1);const quantity=document.querySelector('.group-row.selected .group-quantity');if(quantity)quantity.classList.add('count-pop');pressCountButton();burstShrimp()}};
 function edit(id=null,extra=false){editing=id;const g=groups.find(g=>g.id===id);editingExtra=g?g.extra:extra;
 $('editor-title').textContent=editingExtra?(g?'แก้ไขเศษ':'เพิ่มเศษ'):(g?'แก้ไขกลุ่มกุ้ง':'เพิ่มกลุ่มกุ้ง');
 $('name-field').hidden=editingExtra;$('name').disabled=editingExtra;$('name').value=g?.name||'';$('name').setCustomValidity('');
