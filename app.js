@@ -46,15 +46,17 @@ function burstShrimp(){
   const basket=document.querySelector('.group-row.selected .basket-row-icon');
   if(!basket)return;
   const rect=basket.getBoundingClientRect();
+  const centerX=rect.left+rect.width/2,centerY=rect.top+rect.height/2;
   for(let i=0;i<3;i++){
-    const angle=Math.random()*Math.PI*2,distance=20+Math.random()*20;
+    const angle=(i+Math.random()*.65)*Math.PI*2/3;
+    const radius=rect.width*.85+Math.random()*22;
+    const x=centerX+Math.cos(angle)*radius,y=centerY+Math.sin(angle)*radius;
     const img=document.createElement('img');
-    img.src='assets/purin-shrimp-full.png';img.alt='';img.className='shrimp-particle';
-    img.style.left=rect.left+rect.width*(.25+Math.random()*.5)+'px';
-    img.style.top=rect.top+rect.height*(.25+Math.random()*.5)+'px';
-    img.style.setProperty('--dx',Math.cos(angle)*distance+'px');
-    img.style.setProperty('--dy',Math.sin(angle)*distance+'px');
-    img.style.setProperty('--rot',(Math.random()-.5)*50+'deg');
+    img.src='assets/purin-shrimp-full.png';img.alt='';img.className='shrimp-particle basket-arrival';
+    img.style.left=x+'px';img.style.top=y+'px';
+    img.style.setProperty('--dx',centerX-x+'px');
+    img.style.setProperty('--dy',centerY-y+'px');
+    img.style.setProperty('--rot',(Math.random()-.5)*45+'deg');
     document.body.append(img);
     img.addEventListener('animationend',()=>img.remove(),{once:true});
     setTimeout(()=>img.remove(),1000);
