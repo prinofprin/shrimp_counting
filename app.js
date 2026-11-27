@@ -43,7 +43,7 @@ function pressCountButton(){
 $('count-button').addEventListener('pointerdown',()=>countButtonAnimation?.cancel());
 $('count-button').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')countButtonAnimation?.cancel()});
 function burstShrimp(){
-  const basket=$('count-button').querySelector('.basket-icon');
+  const basket=document.querySelector('.group-row.selected .basket-row-icon');
   if(!basket)return;
   const rect=basket.getBoundingClientRect();
   for(let i=0;i<3;i++){
