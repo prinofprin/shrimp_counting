@@ -27,7 +27,7 @@ $('extras').innerHTML=groups.filter(g=>g.extra).map(row).join('');
 $('count-button').disabled=!groups.some(g=>g.id===selectedId&&!g.extra);
 $('prices').innerHTML=groups.map(g=>`<div class="pricing-row"><div class="pricing-top"><div><strong class="pricing-name"><img class="price-item-icon ${g.extra?'extra-icon':''}" src="${g.extra?'assets/shrimp-extra-tray.png':'assets/shrimp-basket.png?v=2'}" alt="" aria-hidden="true"><span>${escape(label(g))}</span></strong><small>${g.count} ตะกร้า × ${g.kg?num(g.kg):'—'} กก. = ${num(weight(g))} กก.</small>${g.kg?'':`<button class="text-button" data-weight="${g.id}">ระบุน้ำหนัก</button>`}</div><label class="price-input"><span>฿</span><input aria-label="บาทต่อกก. ${escape(label(g))}" type="number" min="0" max="9999999" step="0.01" inputmode="decimal" data-price="${g.id}" value="${g.price||''}" placeholder="0.00" ${g.kg?'':'disabled'}></label></div><div class="rate-chips row-rates">${rates.map(r=>`<button class="rate-chip ${r===g.price?'active':''}" data-group-rate="${g.id}" data-rate="${r}" aria-label="ใช้ราคา ${r} บาทต่อกก. สำหรับ ${escape(label(g))}" ${g.kg?'':'disabled'}>${money(r)}</button>`).join('')}</div><div class="subtotal"><span>รวม (บาท)</span><b id="sub-${g.id}">${money(amount(g))}</b></div></div>`).join('')||'<p class="empty">เพิ่มกลุ่มกุ้งก่อนคำนวณราคา</p>'}
 function change(id,delta){const g=groups.find(g=>g.id===id);if(!g||g.extra||g.count+delta<0||g.count+delta>9999999)return;g.count+=delta;save();render();if(navigator.vibrate)navigator.vibrate(8)}
-const groupClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.select){const rect=b.getBoundingClientRect();selectedId=b.dataset.select;render();burstShrimp(rect,true);}if(b.dataset.minus)change(b.dataset.minus,-1);if(b.dataset.edit)edit(b.dataset.edit)};
+const groupClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.select){selectedId=b.dataset.select;render();}if(b.dataset.minus)change(b.dataset.minus,-1);if(b.dataset.edit)edit(b.dataset.edit)};
 $('cards').onclick=groupClick;$('extras').onclick=groupClick;
 let countButtonAnimation=null;
 function pressCountButton(){
@@ -42,7 +42,24 @@ function pressCountButton(){
 }
 $('count-button').addEventListener('pointerdown',()=>countButtonAnimation?.cancel());
 $('count-button').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')countButtonAnimation?.cancel()});
-function burstShrimp(origin=$('count-button'),small=false){const rect=origin.getBoundingClientRect?origin.getBoundingClientRect():origin;for(let i=0;i<3;i++){const img=document.createElement('img');img.src='assets/purin-shrimp-full.png';img.alt='';img.className='shrimp-particle'+(small?' card-particle':'');img.style.left=rect.left+rect.width*(.35+Math.random()*.3)+'px';img.style.top=rect.top+rect.height*.3+'px';img.style.setProperty('--dx',(i-1)*28+'px');img.style.setProperty('--dy',(-65-Math.random()*65)+'px');img.style.setProperty('--rot',((i-1)*18)+'deg');document.body.append(img);img.addEventListener('animationend',()=>img.remove(),{once:true});setTimeout(()=>img.remove(),1000)}}
+function burstShrimp(){
+  const basket=$('count-button').querySelector('.basket-icon');
+  if(!basket)return;
+  const rect=basket.getBoundingClientRect();
+  for(let i=0;i<3;i++){
+    const angle=Math.random()*Math.PI*2,distance=20+Math.random()*20;
+    const img=document.createElement('img');
+    img.src='assets/purin-shrimp-full.png';img.alt='';img.className='shrimp-particle';
+    img.style.left=rect.left+rect.width*(.25+Math.random()*.5)+'px';
+    img.style.top=rect.top+rect.height*(.25+Math.random()*.5)+'px';
+    img.style.setProperty('--dx',Math.cos(angle)*distance+'px');
+    img.style.setProperty('--dy',Math.sin(angle)*distance+'px');
+    img.style.setProperty('--rot',(Math.random()-.5)*50+'deg');
+    document.body.append(img);
+    img.addEventListener('animationend',()=>img.remove(),{once:true});
+    setTimeout(()=>img.remove(),1000);
+  }
+}
 $('count-button').onclick=()=>{if(selectedId&&!$('count-button').disabled){change(selectedId,1);const quantity=document.querySelector('.group-row.selected .group-quantity');if(quantity)quantity.classList.add('count-pop');pressCountButton();burstShrimp()}};
 function edit(id=null,extra=false){editing=id;const g=groups.find(g=>g.id===id);editingExtra=g?g.extra:extra;
 $('editor-title').textContent=editingExtra?(g?'แก้ไขเศษ':'เพิ่มเศษ'):(g?'แก้ไขกลุ่มกุ้ง':'เพิ่มกลุ่มกุ้ง');
@@ -51,7 +68,7 @@ $('kg').value=g?.kg||'';$('initial-count').value=g?.count||0;$('count-field').hi
 $('add').onclick=()=>edit();$('add-extra').onclick=()=>edit(null,true);$('cancel').onclick=()=>$('editor').close();
 $('group-form').onsubmit=e=>{e.preventDefault();const name=editingExtra?'เศษ':$('name').value.trim(),kg=Number($('kg').value),n=editingExtra?1:editing?Number($('initial-count').value):0;
 if(!name){$('name').setCustomValidity('กรุณาระบุชื่อกลุ่ม');$('name').reportValidity();return}if(!Number.isFinite(kg)||kg<=0||kg>99999||!Number.isInteger(n)||n<0||n>9999999)return;
-let createdId=null;const g=groups.find(g=>g.id===editing);if(g){g.name=name;g.kg=kg;g.count=n}else{const item={id:crypto.randomUUID?.()||'g-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name,kg,count:n,price:0,extra:editingExtra};groups.push(item);createdId=item.id;if(!editingExtra)selectedId=item.id}save();render();$('editor').close();if(createdId)requestAnimationFrame(()=>{const row=[...document.querySelectorAll('.group-select')].find(b=>(b.dataset.select||b.dataset.edit)===createdId);if(row){row.scrollIntoView({block:'nearest'});burstShrimp(row,true)}})};
+const g=groups.find(g=>g.id===editing);if(g){g.name=name;g.kg=kg;g.count=n}else{const item={id:crypto.randomUUID?.()||'g-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name,kg,count:n,price:0,extra:editingExtra};groups.push(item);if(!editingExtra)selectedId=item.id}save();render();$('editor').close()};
 $('name').oninput=()=>$('name').setCustomValidity('');$('delete-group').onclick=()=>{$('delete-confirm').hidden=false;$('delete-group').hidden=true};$('keep-group').onclick=()=>{$('delete-confirm').hidden=true;$('delete-group').hidden=false};$('confirm-delete').onclick=()=>{if(!editing)return;groups=groups.filter(g=>g.id!==editing);if(selectedId===editing)selectedId=null;save();render();$('editor').close();editing=null};
 $('prices').onclick=e=>{const b=e.target.closest('[data-weight]');if(b)edit(b.dataset.weight);const rate=e.target.closest('[data-group-rate]');if(rate){const g=groups.find(v=>v.id===rate.dataset.groupRate);if(g&&g.kg){g.price=Number(rate.dataset.rate);save();render()}}};
 $('prices').oninput=e=>{const id=e.target.dataset.price;if(!id)return;const n=Number(e.target.value);if(!Number.isFinite(n)||n<0||n>9999999){e.target.setCustomValidity('Enter a price from 0 to 9,999,999.');e.target.reportValidity();return}e.target.setCustomValidity('');const g=groups.find(g=>g.id===id);g.price=Math.round(n*100)/100;save();totals();$('sub-'+id).textContent=money(amount(g));e.target.closest('.pricing-row').querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('active',Number(b.dataset.rate)===g.price))};
