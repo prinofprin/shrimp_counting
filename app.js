@@ -48,8 +48,8 @@ function burstShrimp(){
   const rect=basket.getBoundingClientRect();
   const centerX=rect.left+rect.width/2,centerY=rect.top+rect.height/2;
   for(let i=0;i<3;i++){
-    const angle=(i+Math.random()*.65)*Math.PI*2/3;
-    const radius=rect.width*.85+Math.random()*22;
+    const angle=Math.PI+(i+.2+Math.random()*.6)*Math.PI/3;
+    const radius=rect.width*.5+Math.random()*11;
     const x=centerX+Math.cos(angle)*radius,y=centerY+Math.sin(angle)*radius;
     const img=document.createElement('img');
     img.src='assets/purin-shrimp-full.png';img.alt='';img.className='shrimp-particle basket-arrival';
